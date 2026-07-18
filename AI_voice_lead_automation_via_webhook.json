@@ -1,0 +1,1936 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "hours"
+      },
+      "id": "6ebdca14-fb30-40db-b713-e2c2741d606e",
+      "name": "Wait Until 9 AM Tomorrow",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        688,
+        1232
+      ],
+      "webhookId": "2ea3841f-c2d2-4ce1-83f9-bc305da8f26e"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "callStatus",
+              "name": "callStatus",
+              "value": "={{ $json.callStatus ?? \"no-answer\" }}",
+              "type": "string"
+            },
+            {
+              "id": "answered",
+              "name": "answered",
+              "value": "={{ $json.callStatus === \"answered\" }}",
+              "type": "boolean"
+            },
+            {
+              "id": "transferred",
+              "name": "transferred",
+              "value": "={{ $json.transferred ?? false }}",
+              "type": "boolean"
+            },
+            {
+              "id": "callDuration",
+              "name": "callDuration",
+              "value": "={{ $json.callDuration ?? 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "transcript",
+              "name": "transcript",
+              "value": "={{ $json.transcript ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "recordingUrl",
+              "name": "recordingUrl",
+              "value": "={{ $json.recordingUrl ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "wrongNumber",
+              "name": "wrongNumber",
+              "value": "={{ $json.callStatus === \"wrong-number\" }}",
+              "type": "boolean"
+            },
+            {
+              "id": "callAttemptCount",
+              "name": "callAttemptCount",
+              "value": "={{ $(\"Make Vapi Call1\").item.json.callAttemptCount ?? 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "totalCallAttempts",
+              "name": "totalCallAttempts",
+              "value": "={{ $(\"Make Vapi Call1\").item.json.totalCallAttempts ?? 0 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "fe7f6888-134f-495a-8ac2-79b439d1a07e",
+      "name": "Process Call Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2032,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ecc0e153-28ae-44bf-8244-c3fe2ef8e3de",
+                    "leftValue": "={{ $json.endedReason }}",
+                    "rightValue": "call.in-progress.error-assistant-did-not-receive-customer-audio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "547fa2b1-cc3f-4287-a37b-135e73f56b71",
+                    "leftValue": "={{ $json.endedReason }}",
+                    "rightValue": "call.in-progress.error-transfer-failed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "13073454-9f08-4945-b616-878bb280496e",
+                    "leftValue": "={{ $json.endedReason }}",
+                    "rightValue": "silence",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "cec54722-8287-40ea-b077-19caa47b305c",
+                    "leftValue": "={{ $json.endedReason }}",
+                    "rightValue": "customer",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "a9bbacbc-ee2a-4436-84b6-a83986afcb25",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "assistant-forwarded-call",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7c2a3b52-5f56-45b2-a5b2-6f4ecf5888db",
+      "name": "Route Call Outcome",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -1808,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "xrZ3jmDudU4GK6UD",
+          "mode": "list",
+          "cachedResultName": "leads",
+          "cachedResultUrl": "/projects/GSiHJNkIRqEB0xgj/datatables/xrZ3jmDudU4GK6UD"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "keyValue": "={{ $json.customer.number }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "phone": "={{ $('Create Lead Record').item.json.phone }}",
+            "callAttemptCount": "={{ $('Create Lead Record').item.json.callAttemptCount }}",
+            "totalCallAttempts": "={{ $('Create Lead Record').item.json.totalCallAttempts }}",
+            "leadId": "={{ $('Create Lead Record').item.json.leadId }}",
+            "firstName": "={{ $('Create Lead Record').item.json.firstName }}",
+            "timezone": "={{ $('Create Lead Record').item.json.timezone }}",
+            "source": "={{ $('Create Lead Record').item.json.source }}",
+            "lastCallId": "={{ $json.id }}",
+            "status": "Answered "
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "leadId",
+              "displayName": "leadId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "firstName",
+              "displayName": "firstName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "timezone",
+              "displayName": "timezone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "callAttemptCount",
+              "displayName": "callAttemptCount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "totalCallAttempts",
+              "displayName": "totalCallAttempts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastCallId",
+              "displayName": "lastCallId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "f58763df-e882-4ef3-bf36-72532a7c3beb",
+      "name": "Update Lead - Transferred",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -1568,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "xrZ3jmDudU4GK6UD",
+          "mode": "list",
+          "cachedResultName": "leads",
+          "cachedResultUrl": "/projects/GSiHJNkIRqEB0xgj/datatables/xrZ3jmDudU4GK6UD"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "leadId",
+              "keyValue": "={{ $json.leadId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "callAttemptCount": "={{ $json.callAttemptCount }}",
+            "totalCallAttempts": "={{ $json.totalCallAttempts }}",
+            "status": "={{ \"Call Attempt \" + ($json.callAttemptCount + 1) }}",
+            "phone": "={{ $json.phone }}",
+            "leadId": "={{ $json.leadId }}",
+            "firstName": "={{ $json.firstName }}",
+            "timezone": "={{ $json.timezone }}",
+            "source": "={{ $json.source }}",
+            "lastCallId": "={{ $json.lastCallId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "leadId",
+              "displayName": "leadId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "firstName",
+              "displayName": "firstName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "timezone",
+              "displayName": "timezone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "callAttemptCount",
+              "displayName": "callAttemptCount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "totalCallAttempts",
+              "displayName": "totalCallAttempts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastCallId",
+              "displayName": "lastCallId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "8f12271b-2813-4154-ba5c-923dd315a140",
+      "name": "Update Lead - Attempt Count",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -1360,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.callAttemptCount }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              },
+              "rightValue": 3,
+              "id": "dda72963-1a86-4b1c-b238-b90edc0377f0"
+            },
+            {
+              "leftValue": "={{ $json.callAttemptCount }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              },
+              "rightValue": 6,
+              "id": "d1bc1567-9789-47cc-8643-736088a9438f"
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "055ef33b-97e6-40b8-8122-f216927c7171",
+      "name": "Should Send SMS?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1136,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "xrZ3jmDudU4GK6UD",
+          "mode": "list",
+          "cachedResultName": "leads",
+          "cachedResultUrl": "/projects/GSiHJNkIRqEB0xgj/datatables/xrZ3jmDudU4GK6UD"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "leadId",
+              "keyValue": "={{ $(\"Update Lead - Attempt Count\").item.json.leadId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ \"SMS Sent \" + ($(\"Update Lead - Attempt Count\").item.json.callAttemptCount === 3 ? 1 : 2) }}",
+            "phone": "={{ $('Update Lead - Attempt Count').item.json.phone }}",
+            "callAttemptCount": "={{ $('Update Lead - Attempt Count').item.json.callAttemptCount }}",
+            "totalCallAttempts": "={{ $('Update Lead - Attempt Count').item.json.totalCallAttempts }}",
+            "leadId": "={{ $('Update Lead - Attempt Count').item.json.leadId }}",
+            "firstName": "={{ $('Update Lead - Attempt Count').item.json.firstName }}",
+            "timezone": "={{ $('Update Lead - Attempt Count').item.json.timezone }}",
+            "source": "={{ $('Update Lead - Attempt Count').item.json.source }}",
+            "lastCallId": "={{ $('Update Lead - Attempt Count').item.json.lastCallId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "leadId",
+              "displayName": "leadId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "firstName",
+              "displayName": "firstName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "timezone",
+              "displayName": "timezone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "callAttemptCount",
+              "displayName": "callAttemptCount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "totalCallAttempts",
+              "displayName": "totalCallAttempts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastCallId",
+              "displayName": "lastCallId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "b9b3e548-cba1-4584-bd87-9e90ef530346",
+      "name": "Update SMS Count",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -672,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $(\"Update Lead - Attempt Count\").item.json.callAttemptCount }}",
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              },
+              "rightValue": 6,
+              "id": "841b9da0-0201-4e73-ac38-ca3a50f40483"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "35efaf5a-d2d5-4383-b279-29636d472c16",
+      "name": "Max Daily Attempts?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -464,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "amount": "={{ $(\"Update Lead - Attempt Count\").item.json.callAttemptCount === 1 ? 15 : ($(\"Update Lead - Attempt Count\").item.json.callAttemptCount === 2 ? 45 : ($(\"Update Lead - Attempt Count\").item.json.callAttemptCount === 3 ? 120 : 240)) }}",
+        "unit": "minutes"
+      },
+      "id": "79142d57-8129-45ab-9a58-eba6eff5dc47",
+      "name": "Wait Before Next Attempt",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -240,
+        480
+      ],
+      "webhookId": "1b436960-c2e6-428a-92b3-f20b2f1e6ef7"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "xrZ3jmDudU4GK6UD",
+          "mode": "list",
+          "cachedResultName": "leads",
+          "cachedResultUrl": "/projects/GSiHJNkIRqEB0xgj/datatables/xrZ3jmDudU4GK6UD"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "keyValue": "={{ $('Create Lead Record').item.json.phone }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "No Answer Final",
+            "phone": "={{ $json.phone }}",
+            "totalCallAttempts": "={{ $json.totalCallAttempts }}",
+            "leadId": "={{ $json.leadId }}",
+            "firstName": "={{ $json.firstName }}",
+            "timezone": "={{ $json.timezone }}",
+            "source": "={{ $json.source }}",
+            "callAttemptCount": "={{ $json.callAttemptCount }}",
+            "lastCallId": "={{ $json.lastCallId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "leadId",
+              "displayName": "leadId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "firstName",
+              "displayName": "firstName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "timezone",
+              "displayName": "timezone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "callAttemptCount",
+              "displayName": "callAttemptCount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "totalCallAttempts",
+              "displayName": "totalCallAttempts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastCallId",
+              "displayName": "lastCallId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "c0b962c0-69a1-41bf-ab71-41f076261679",
+      "name": "Mark No Answer Final",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -240,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 14
+            }
+          ]
+        }
+      },
+      "id": "1b1a9de2-8396-4783-a70d-7d3979dbb65c",
+      "name": "Daily Retry Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -912,
+        1248
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "xrZ3jmDudU4GK6UD",
+          "mode": "list",
+          "cachedResultName": "leads",
+          "cachedResultUrl": "/projects/GSiHJNkIRqEB0xgj/datatables/xrZ3jmDudU4GK6UD"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "Null"
+            },
+            {
+              "keyName": "callAttemptCount",
+              "keyValue": "0"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "dc3360cf-ff97-4673-91c7-9a72300e4520",
+      "name": "Fetch Pending Leads",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -688,
+        1248
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "callAttemptCount",
+              "name": "callAttemptCount",
+              "value": 0,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "d6347b3b-87f5-4943-be02-6fea81ada954",
+      "name": "Reset Daily Counter",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -464,
+        1248
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "xrZ3jmDudU4GK6UD",
+          "mode": "list",
+          "cachedResultName": "leads",
+          "cachedResultUrl": "/projects/GSiHJNkIRqEB0xgj/datatables/xrZ3jmDudU4GK6UD"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "leadId",
+              "keyValue": "={{ $json.leadId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "callAttemptCount": 0,
+            "phone": 0,
+            "totalCallAttempts": 0
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "leadId",
+              "displayName": "leadId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "firstName",
+              "displayName": "firstName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "timezone",
+              "displayName": "timezone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "callAttemptCount",
+              "displayName": "callAttemptCount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "totalCallAttempts",
+              "displayName": "totalCallAttempts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lastCallId",
+              "displayName": "lastCallId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "3347148b-9b7a-4d33-a03e-f68a089c0a65",
+      "name": "Update Reset Counter",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -240,
+        1248
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "new-lead",
+        "options": {}
+      },
+      "id": "8c396470-7d86-4d9c-b56e-7456fb2caf4f",
+      "name": "New Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1152,
+        960
+      ],
+      "webhookId": "35ef0a4b-b9cc-48bf-8e95-f962a44c2800"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "leads"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "keyValue": "={{ $json.body.form_submission.fields.phone_823097700556897.value }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "6e8e35eb-c1b3-4ddb-8744-2ce86a2968e4",
+      "name": "Check Duplicate",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -928,
+        960
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.phone }}",
+              "operator": {
+                "type": "number",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "rightValue": 0,
+              "id": "d79f4158-f05e-41c3-ad16-9b8f932887a2"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0ab3cb59-06b7-476c-abb5-a187d3d42f8c",
+      "name": "Is Duplicate?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -704,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "msg",
+              "name": "message",
+              "value": "Duplicate lead - active workflow already exists",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d777a970-4eb6-4678-863d-900cbe80da21",
+      "name": "Stop Duplicate",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -336,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "leadId": "={{ $('New Lead Webhook').item.json.body.form_submission.form_id }}",
+            "firstName": "={{ $('New Lead Webhook').item.json.body.form_submission.fields.name_235881562162770.value.first_name }}",
+            "phone": "={{ $('New Lead Webhook').item.json.body.form_submission.fields.phone_823097700556897.value }}",
+            "timezone": "={{ $(\"New Lead Webhook\").item.json.body.timezone ?? \"America/New_York\" }}",
+            "source": "=\n{{ $('New Lead Webhook').item.json.body.form_meta.form_name }}",
+            "callAttemptCount": 0,
+            "totalCallAttempts": 0
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "leadId",
+              "displayName": "leadId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "firstName",
+              "displayName": "firstName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timezone",
+              "displayName": "timezone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "callAttemptCount",
+              "displayName": "callAttemptCount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "totalCallAttempts",
+              "displayName": "totalCallAttempts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "smsCount",
+              "displayName": "smsCount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "answered",
+              "displayName": "answered",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "transferred",
+              "displayName": "transferred",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "optOut",
+              "displayName": "optOut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "dateCreated",
+              "displayName": "dateCreated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "7aa4868f-6258-4b90-9411-822ee23528c9",
+      "name": "Create Lead Record",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -352,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "leads"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "keyValue": "={{ $('Create Lead Record').item.json.phone }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "callAttemptCount": "={{ $('Create Lead Record').item.json.callAttemptCount + 3 }}",
+            "totalCallAttempts": "={{ $(\"Create Lead Record\").item.json.totalCallAttempts + 1 }}",
+            "lastCallId": "={{ $json.id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "callAttemptCount",
+              "displayName": "callAttemptCount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "totalCallAttempts",
+              "displayName": "totalCallAttempts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lastCallId",
+              "displayName": "lastCallId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "bde09a63-67be-457c-aa32-eb1e29d07624",
+      "name": "Update Status",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -1584,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = new Date();\nconst validLeads = [];\nconst offHourLeads = [];\n\n$input.all().forEach(item => {\n  const leadTimezone = item.json.timezone || \"America/New_York\";\n  \n  const estHour = parseInt(now.toLocaleString(\"en-US\", {\n    timeZone: leadTimezone,\n    hour: \"numeric\",\n    hour12: false\n  }));\n\n  // Only call between 10 AM and 6 PM\n  if (estHour >= 10 && estHour < 18) {\n    validLeads.push({ json: { ...item.json, callStatus: \"ready\" } });\n  } else {\n    offHourLeads.push({ json: { ...item.json, callStatus: \"off-hours\" } });\n  }\n});\n\nreturn [...validLeads, ...offHourLeads];"
+      },
+      "id": "34dd6631-fafa-4fcb-a61b-462922d2a063",
+      "name": "Check Calling Hours1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        96,
+        1008
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9ff4d556-7af9-49b0-b8ff-16704389d56e",
+              "leftValue": "={{ $json.callStatus }}",
+              "rightValue": "ready",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        320,
+        1008
+      ],
+      "id": "ebaf6d08-22cc-496c-a3e1-7250923e50f4",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.vapi.ai/call/phone",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer f449c8a0-4076-44ff-8697-b8c970a6ba0e"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"assistantId\": \"19402788-3c55-4afa-ac9f-d6b56b7ae413\",\n  \"phoneNumberId\": \"d2a18c7d-cb6e-4ee1-a8d3-9e51357b4345\",\n  \"customer\": {\n    \"number\": \"+1{{ $json.phone }}\",\n    \"name\": \"{{ $json.firstName }}\"\n  }\n}",
+        "options": {}
+      },
+      "id": "02a2dcde-f2a1-41e3-a082-cfb432ae0295",
+      "name": "Make Vapi Call1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        608,
+        912
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telnyx.com/v2/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer KEY019EB7603CA3C4B1B33CFC33C4B581E2_XWh3uqPzcUnQizFW7szw1W"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "from",
+              "value": "+19096795145"
+            },
+            {
+              "name": "to",
+              "value": "={{ \"+1\" + $json.phone }}\n"
+            },
+            {
+              "name": "text",
+              "value": "Hi, we just tried to reach you regarding your request. Please call us back at +1-877-773-4773 as soon as you can so we can review your information and help with the next steps. Reply STOP to opt out."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3a9f5d87-232e-474d-b726-e47c1456f8d6",
+      "name": "Send SMS via Telnyx1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -896,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "leadId",
+              "name": "leadId",
+              "value": "={{ $json.leadId }}",
+              "type": "string"
+            },
+            {
+              "id": "callAttemptCount",
+              "name": "callAttemptCount",
+              "value": "={{ $json.callAttemptCount }}",
+              "type": "number"
+            },
+            {
+              "id": "totalCallAttempts",
+              "name": "totalCallAttempts",
+              "value": "={{ $json.totalCallAttempts }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "4d006e22-94a6-43e0-b2df-9da53bd53fb7",
+      "name": "Increment Attempt Counter",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1584,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "height": 1824,
+        "width": 3984
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2736,
+        -32
+      ],
+      "typeVersion": 1,
+      "id": "493c6466-0517-4972-8195-594b522e1a70",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "amount": 60
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        816,
+        992
+      ],
+      "id": "1f54ecb1-419c-4267-b871-342c097d9cf6",
+      "name": "Wait",
+      "webhookId": "1d231e3d-d965-48c5-b9e0-e3632ef5a1f1"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.vapi.ai/call/{{ $json.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -2272,
+        96
+      ],
+      "id": "1dcb3e4f-6115-4103-80fe-dfa7e66ccc50",
+      "name": "recent call history",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "FUZl5066V2ELtQIu",
+          "name": "vapi"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Wait Until 9 AM Tomorrow": {
+      "main": [
+        [
+          {
+            "node": "Check Calling Hours1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Call Result": {
+      "main": [
+        [
+          {
+            "node": "Route Call Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Call Outcome": {
+      "main": [
+        [
+          {
+            "node": "Update Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Lead - Transferred",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Lead - Attempt Count": {
+      "main": [
+        [
+          {
+            "node": "Should Send SMS?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Should Send SMS?": {
+      "main": [
+        [
+          {
+            "node": "Send SMS via Telnyx1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Max Daily Attempts?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update SMS Count": {
+      "main": [
+        [
+          {
+            "node": "Max Daily Attempts?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Max Daily Attempts?": {
+      "main": [
+        [
+          {
+            "node": "Wait Before Next Attempt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark No Answer Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Before Next Attempt": {
+      "main": [
+        [
+          {
+            "node": "Check Calling Hours1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Retry Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Pending Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Pending Leads": {
+      "main": [
+        [
+          {
+            "node": "Reset Daily Counter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reset Daily Counter": {
+      "main": [
+        [
+          {
+            "node": "Update Reset Counter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Reset Counter": {
+      "main": [
+        [
+          {
+            "node": "Check Calling Hours1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New Lead Webhook": {
+      "main": [
+        [
+          {
+            "node": "Check Duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Duplicate": {
+      "main": [
+        [
+          {
+            "node": "Is Duplicate?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Duplicate?": {
+      "main": [
+        [
+          {
+            "node": "Stop Duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Lead Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Lead Record": {
+      "main": [
+        [
+          {
+            "node": "Check Calling Hours1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Status": {
+      "main": [
+        [
+          {
+            "node": "Increment Attempt Counter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Calling Hours1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Make Vapi Call1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait Until 9 AM Tomorrow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make Vapi Call1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send SMS via Telnyx1": {
+      "main": [
+        [
+          {
+            "node": "Update SMS Count",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Increment Attempt Counter": {
+      "main": [
+        [
+          {
+            "node": "Update Lead - Attempt Count",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "recent call history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "recent call history": {
+      "main": [
+        [
+          {
+            "node": "Process Call Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9531b35f6780384f2ce7965f0327638133bd3198eadf7d1c3604a4c565c47a50"
+  }
+}
